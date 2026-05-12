@@ -158,8 +158,16 @@ class PhotoViewGestureRecognizer extends ScaleGestureRecognizer {
       // Yield single-pointer drags to the parent gesture arena (e.g. a
       // PageView's HorizontalDragGestureRecognizer). Without this branch,
       // the base ScaleGestureRecognizer eventually claims the drag on its
-      // own slop logic and swallows the parent's swipe.
-      rejectGesture(event.pointer);
+      // own pan-slop logic (_advanceStateMachine in flutter/gestures/scale.dart)
+      // and swallows the parent's swipe.
+      //
+      // Note: we call resolve(rejected), not rejectGesture(pointer). The
+      // *Gesture methods are arena→recognizer notifications; the recognizer
+      // expresses its own vote via resolve(disposition). Clearing this
+      // recognizer's arena entries here means the base class's later
+      // resolve(accepted) call iterates over an empty entries map and is
+      // a no-op.
+      resolve(GestureDisposition.rejected);
     }
   }
 }
