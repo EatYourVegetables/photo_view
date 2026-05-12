@@ -154,6 +154,12 @@ class PhotoViewGestureRecognizer extends ScaleGestureRecognizer {
     final bool shouldMove = hitDetector!.shouldMove(move, validateAxis!);
     if (shouldMove || _pointerLocations.keys.length > 1) {
       acceptGesture(event.pointer);
+    } else if (_pointerLocations.keys.length == 1) {
+      // Yield single-pointer drags to the parent gesture arena (e.g. a
+      // PageView's HorizontalDragGestureRecognizer). Without this branch,
+      // the base ScaleGestureRecognizer eventually claims the drag on its
+      // own slop logic and swallows the parent's swipe.
+      rejectGesture(event.pointer);
     }
   }
 }
